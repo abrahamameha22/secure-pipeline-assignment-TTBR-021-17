@@ -3,5 +3,7 @@
   "version": "1.0.0",
   "description": "Secure CI/CD Pipeline Assignment",
   "main": "app.js",
-  "dependencies": {}
+  "dependencies": {
+    "lodash": "4.17.15"
+  }
 }
