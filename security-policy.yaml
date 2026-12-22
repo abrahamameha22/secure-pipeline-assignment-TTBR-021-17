@@ -1,0 +1,14 @@
+policy_name: Production Security Gate Policy
+gates:
+  hard_gate:
+    severities: ["CRITICAL"]
+    action: fail_build
+    exit_code: 1
+  soft_gate:
+    severities: ["MEDIUM", "LOW"]
+    action: warn_only
+    exit_code: 0
+exceptions:
+  - cve: "CVE-2023-12345"
+    reason: "False positive; component not exposed externally"
+    expires: "2027-01-20"
