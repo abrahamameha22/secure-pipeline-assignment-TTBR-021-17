@@ -3,5 +3,7 @@
   "version": "1.0.0",
   "description": "Secure CI/CD Pipeline Assignment",
   "main": "app.js",
-  "dependencies": {}
+  "dependencies": {
+    "node-forge": "0.9.0"
+  }
 }
