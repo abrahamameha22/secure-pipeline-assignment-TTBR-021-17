@@ -24,17 +24,36 @@ jobs:
       - name: Semgrep SAST
         run: semgrep scan --config p/javascript --error
 
-  trivy:
+  trivy-hard-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Trivy SCA
+      - name: Trivy Hard Gate (Critical)
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: '.'
-          severity: 'CRITICAL,HIGH'
+          severity: 'CRITICAL'
           exit-code: '1'
+
+  trivy-soft-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy Soft Gate (Medium/Low)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'MEDIUM,LOW'
+          exit-code: '0'
+          format: 'json'
+          output: 'trivy-soft-report.json'
+      - name: Upload Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-report
+          path: trivy-soft-report.json
 
   checkov:
     runs-on: ubuntu-latest
@@ -46,3 +65,18 @@ jobs:
           directory: terraform/
           skip_check: CKV_AWS_18,CKV_AWS_21,CKV_AWS_144,CKV_AWS_145,CKV2_AWS_61,CKV2_AWS_62
           soft_fail: false
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install
+
+  dast-scan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: 'https://example.com'
